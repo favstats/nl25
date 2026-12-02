@@ -382,6 +382,7 @@
 # #   
 # # }
 
+source(here::here("R", "dashboard-targeting.R"))
 all_dat <- readRDS("../data/all_data.rds")
 
 # readRDS("data/all_data.rds") %>% count(entities_groups.group_name)
@@ -416,29 +417,7 @@ color_dat <- classified_advertisers %>% distinct(classification, colo) %>%
 #   filter(classification != "unknown")
 
 
-election_dat30 <- readRDS("../data/election_dat30.rds")  %>% 
-  as_tibble() %>% 
-  select(-party) %>%
-  # left_join(classified_advertisers %>% select(page_id, party = classification)) %>% 
-  filter(is.na(no_data)) %>% 
-  left_join(all_dat %>% select(page_id, party, entities.name)) %>%
-  drop_na(party) %>%
-  mutate(internal_id = page_id) %>%
-  filter(!(party %in% c("Others","And", "AND", "Reg", "Oth", "Gov", "Sta", "Inv", "Pol", "Company", "Other Political Party","Government Institution","Independent", "Media Organization", "NGO/Civil Society","Unknown", "Government", "Federal Government", "FedGov", "LocGov"))) %>% 
-  mutate(party = entities.name) %>%
-  filter(str_detect(party, "Climate advocacy|gas advertisers", negate = T)) %>% 
-  drop_na(party) %>% 
-  mutate(total_spend_formatted = readr::parse_number(as.character(total_spend_formatted))) %>% 
-  mutate(total_num_ads = readr::parse_number(as.character(total_num_ads))) %>% 
-  mutate(total_spend_pct = as.numeric(total_spend_pct))%>% 
-  mutate(num_ads = readr::parse_number(as.character(num_ads))) %>% 
-  mutate(party = case_when(
-    party == "Partij van de Arbeid" ~ "GL-PvdA",
-    party == "GroenLinks" ~ "GL-PvdA",
-    party == "PvdA" ~ "GL-PvdA",
-    party == "GL" ~ "GL-PvdA",
-    T ~ party
-  ))
+election_dat30 <- dashboard_targeting(readRDS("../data/election_dat30.rds"), all_dat)
 
 # election_dat30 %>% count(party, sort = T)
 # readRDS("data/election_dat30.rds")  %>%
@@ -452,30 +431,7 @@ election_dat30 <- readRDS("../data/election_dat30.rds")  %>%
 
 # all_dat %>% select(page_id, party, entities.name) %>% count(entities.name)
 
-election_dat7 <- readRDS("../data/election_dat7.rds")  %>%
-  as_tibble() %>% 
-  select(-party) %>%
-  # left_join(classified_advertisers %>% select(page_id, party = classification)) %>% 
-  filter(is.na(no_data)) %>% 
-  left_join(all_dat %>% select(page_id, party, entities.name)) %>%
-  drop_na(party) %>%
-  mutate(internal_id = page_id) %>%
-  filter(!(party %in% c("Others","And", "AND", "Reg", "Oth", "Gov", "Sta", "Inv", "Pol", "Company", "Other Political Party","Government Institution","Independent", "Media Organization", "NGO/Civil Society","Unknown", "Government", "Federal Government", "FedGov", "LocGov"))) %>% 
-  mutate(party = entities.name) %>%
-  filter(str_detect(party, "Climate advocacy|gas advertisers", negate = T))  %>% 
-  drop_na(party) %>% 
-  mutate(total_spend_formatted = readr::parse_number(as.character(total_spend_formatted))) %>% 
-  mutate(total_num_ads = readr::parse_number(as.character(total_num_ads))) %>% 
-  mutate(total_spend_pct = as.numeric(total_spend_pct))%>% 
-  mutate(num_ads = readr::parse_number(as.character(num_ads))) %>% 
-  mutate(party = case_when(
-    party == "Partij van de Arbeid" ~ "GL-PvdA",
-    party == "GroenLinks" ~ "GL-PvdA",
-    party == "PvdA" ~ "GL-PvdA",
-    party == "GL" ~ "GL-PvdA",
-    T ~ party
-  ))
-  
+election_dat7 <- dashboard_targeting(readRDS("../data/election_dat7.rds"), all_dat)
 
 
 
