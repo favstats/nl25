@@ -101,8 +101,19 @@ jobs:
       - name: "Test targeting responses and snapshot publication"
         run: Rscript --vanilla tests/test-targeting.R
       - name: "Script - Update Dashboard"
-        run: Rscript 'start.R'
+        id: dashboard
+        run: Rscript --vanilla R/run-dashboard.R
+      - name: Verify the publication
+        run: python3 scripts/published_dashboard.py "${{ steps.dashboard.outputs.state }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Publish retained dashboard labels on a coverage hold
+        if: steps.dashboard.outputs.state == 'held'
+        uses: stefanzweifel/git-auto-commit-action@v4
+        with:
+          file_pattern: docs/index.html docs/targeting.html docs/demographics.html docs/location.html docs/detailed.html docs/targeting-publication.json
+          commit_message: Label the verified Dutch election archive and correct the Google spending tab
       - name: "Commit"
+        if: steps.dashboard.outputs.state == 'refreshed'
         uses: stefanzweifel/git-auto-commit-action@v4
         with:
           commit_message: Script Routine Seven

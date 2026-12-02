@@ -1,0 +1,10 @@
+{
+  "period_end": "2025-10-03",
+  "pages": {
+    "index.html": "4309a698a05cdf752cb08d485305698efc1c146b296a40a946d8f96d1f38b295",
+    "targeting.html": "6321e7ac94f8e8c096ed44aefe2ceb3f7a41f4de4d01a4abd69959a540572071",
+    "demographics.html": "1733c1c90ea9d0aae8dc2f03860644230a2bc70e643408941905d7eb08447685",
+    "location.html": "bf2adee53cef77a833fecc8c5bb4fc5e9874126e116a4f6f4864ae57802f828a",
+    "detailed.html": "d33ef03038889ae6ff44ea9e551f62b98496b0a4a29acf16c3d3db881a856042"
+  }
+}

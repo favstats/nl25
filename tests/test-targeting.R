@@ -283,6 +283,15 @@ if (country == "NL") {
     stopifnot(setequal(result$page_id, c("42","43")))
   })
 }
+test("only unavailable historical coverage can hold publication", {
+  held <- tryCatch(complete_window(fixture, "43", 7, country, day-1, day,
+                                   function(...) stop("unexpected request"), 0),
+                   targeting_release_incomplete = function(e) TRUE)
+  stopifnot(identical(held, TRUE))
+  reject(tryCatch(complete_window(fixture, "43", 7, country, day, day,
+                                  function(...) stop("broken response"), 0),
+                  targeting_release_incomplete = function(e) TRUE), "broken response")
+})
 setwd(root)
 unlink(sandbox, recursive = TRUE)
 cat(sprintf("%s: %d tests passed\n", country, passed))

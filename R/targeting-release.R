@@ -1,3 +1,7 @@
+incomplete_release <- function(message) {
+  stop(errorCondition(message, class = "targeting_release_incomplete"))
+}
+
 read_country_asset <- function(country, days, day) {
   url <- sprintf(paste0("https://github.com/favstats/meta_ad_targeting/releases/",
                         "download/%s-last_%d_days/%s.parquet"), country, days, day)
@@ -25,7 +29,7 @@ read_targeting_pair <- function(country, first_day, max_back = 14L,
     }
     if (length(result) == 2L) return(list(day = day, windows = result))
   }
-  stop("No complete pair of country releases in the lookback")
+  incomplete_release("No complete pair of country releases in the lookback")
 }
 
 # Reconcile the original report ID inventory with the downloaded window.
@@ -36,7 +40,7 @@ complete_window <- function(rows, ids, days, country, release_day, probe_day,
   missing <- setdiff(ids, present)
   if (!length(missing)) return(rows)
   # A live page query cannot reconstruct an older observation window.
-  if (release_day != probe_day) stop("Incomplete historical release; live refill would mix dates")
+  if (release_day != probe_day) incomplete_release("Incomplete historical release; live refill would mix dates")
   additions <- list()
   confirmed_empty <- 0L
   for (id in missing) {
